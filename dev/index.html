@@ -33,6 +33,10 @@
         
         <div id="toolbar">
             <div id="right-buttons">
+                <button id="now-button" title="Scroll to the current date/time">
+                    <!-- Material Symbols → Rounded → Horizontal Align Center -->
+                    <svg width="24px" height="24px" viewBox="0 0 24 24" fill="currentColor"><path d="M17.8,13l0.9,0.9q0.28,0.28 0.28,0.7T18.7,15.3q-0.27,0.28-0.7,0.28T17.3,15.3l-2.6-2.6q-0.15-0.15-0.21-0.32T14.43,12t0.06-0.38T14.7,11.3l2.6-2.6Q17.58,8.42 18,8.42T18.7,8.7q0.28,0.28 0.28,0.7T18.7,10.1L17.8,11H21q0.43,0 0.71,0.29T22,12t-0.29,0.71T21,13H17.8ZM13,19q0,0.43-0.29,0.71T12,20t-0.71-0.29Q11,19.43 11,19V5q0-0.43 0.29-0.71T12,4t0.71,0.29T13,5V19ZM6.2,13H3q-0.42,0-0.71-0.29Q2,12.43 2,12t0.29-0.71T3,11H6.2L5.3,10.1Q5.03,9.82 5.03,9.4q0-0.42 0.28-0.7T6,8.42T6.7,8.7l2.6,2.6q0.15,0.15 0.21,0.33T9.58,12T9.51,12.38T9.3,12.7L6.7,15.3Q6.43,15.58 6,15.58q-0.42,0-0.7-0.28q-0.28-0.27-0.28-0.7T5.3,13.9L6.2,13Z"/></svg>
+                </button>
                 <button id="menu-button" title="Open Menu">
                     <!-- Material Symbols → Rounded → More Vert -->
                     <svg width="24px" height="24px" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-160q-33 0-56.5-23.5T400-240q0-33 23.5-56.5T480-320q33 0 56.5 23.5T560-240q0 33-23.5 56.5T480-160Zm0-240q-33 0-56.5-23.5T400-480q0-33 23.5-56.5T480-560q33 0 56.5 23.5T560-480q0 33-23.5 56.5T480-400Zm0-240q-33 0-56.5-23.5T400-720q0-33 23.5-56.5T480-800q33 0 56.5 23.5T560-720q0 33-23.5 56.5T480-640Z"/></svg>
@@ -88,7 +92,9 @@
         
         <div id="viewport" tabindex="0">
             <!-- Example markup
-             
+
+            <div id="now-line"></div>
+            
             <div class="timezone" data-timezone="Europe/Paris">
                 <table class="timeline">
                     <tr>
@@ -251,7 +257,7 @@
                     (GNU General Public License, version 3, or any later version)
                 </p>
                 <p>
-                    <strong>App version:</strong> 2026-11-03_001
+                    <strong>App version:</strong> 2026-12-20
                 </p>
                 <p>
                     It also includes icons from the

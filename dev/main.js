@@ -12,6 +12,7 @@ const timelineState = {
     minTimestamp: 0,
     scrollableNbHours: 0,
     displayedTime: 0,
+    isSliding: false,
 };
 
 // Prevent properties from being added to / removed from global variables.

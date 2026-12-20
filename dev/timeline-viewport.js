@@ -51,6 +51,41 @@ function refreshHourFormattingCache()
     }
 }
 
+let refreshClockTimeoutId = null;
+
+/**
+ * Refresh the vertical line marking the current time
+ */
+function refreshClockTimeMarker()
+{
+    const nowLine = document.getElementById("now-line");
+    if (nowLine === null) {
+        return;
+    }
+    
+    const now = Date.now();
+    const nowWithoutSeconds = DateTimeHelper.removeSeconds(now);
+    const maxTimelineTimestamp = DateTimeHelper.addHoursToTimestamp(
+        timelineState.minTimestamp,
+        timelineState.scrollableNbHours
+    );
+    
+    if (now < timelineState.minTimestamp || now > maxTimelineTimestamp) {
+        nowLine.style.display = "none";
+        return;
+    }
+    
+    nowLine.style.display = "block";
+    
+    const offsetInMinutes = (nowWithoutSeconds - timelineState.minTimestamp) / 60_000;
+    nowLine.style.left = (offsetInMinutes - 1.5) + "px";
+    
+    // Call refreshClockTimeMarker() again when the clock reaches the next minute:
+    clearTimeout(refreshClockTimeoutId);
+    const timeToNextMinute = 60_000 - (now - nowWithoutSeconds);
+    refreshClockTimeoutId = setTimeout(refreshClockTimeMarker, timeToNextMinute);
+}
+
 /**
  * Re-draw the entire timeline. Requirement: timelineState.displayedTime MUST be set before calling this function.
  */
@@ -129,6 +164,13 @@ function refreshTimeline()
         
         viewport.appendChild(timezoneDiv);
     });
+    
+    // (Re)create the "now" line
+    const nowLine = document.createElement("div");
+    nowLine.id = "now-line";
+    nowLine.style.height = viewport.scrollHeight + "px";
+    viewport.appendChild(nowLine);
+    refreshClockTimeMarker();
     
     // Scroll to the correct timestamp
     scrollViewportToTimestamp();
@@ -442,6 +484,8 @@ function shiftViewportRight()
         temporaryTargetNbHours - timelineState.scrollableNbHours // Add the required number of hours to minTimestamp
     );
     
+    refreshClockTimeMarker();
+    
     // Scroll to the correct timestamp
     scrollViewportToTimestamp();
 }
@@ -488,6 +532,8 @@ function shiftViewportLeft()
         timelineState.minTimestamp,
         timelineState.scrollableNbHours - temporaryTargetNbHours // Remove the required number of hours from minTimestamp
     );
+    
+    refreshClockTimeMarker();
     
     // Scroll to the correct timestamp
     scrollViewportToTimestamp();
@@ -709,7 +755,6 @@ viewport.addEventListener("pointerup", (event) => {
 ////////////////////////////////////////////////////////////////////////////
 // Inertia of the "drag to scroll" feature
 const VELOCITY_CAP = 20; // "20,000 pixels per second ought to be enough for anybody."
-let isSliding = false;
 let slidingOffsetXRoundingError = 0; // 0.xxx
 let slidingOffsetYRoundingError = 0; // 0.xxx
 let slidingFrameTime = 0;
@@ -719,7 +764,7 @@ let slidingFrameTime = 0;
  */
 function startSliding()
 {
-    isSliding = true;
+    timelineState.isSliding = true;
     dragVelocityX = MathHelper.clamp(dragVelocityX, -VELOCITY_CAP, VELOCITY_CAP);
     dragVelocityY = MathHelper.clamp(dragVelocityY, -VELOCITY_CAP, VELOCITY_CAP);
     slidingOffsetXRoundingError = 0;
@@ -737,12 +782,12 @@ const VELOCITY_THRESHOLD = 5 / 1000; // Stop when the velocity drops below 5 pix
  */
 function keepSliding(timestamp)
 {
-    if (!isSliding) {
+    if (!timelineState.isSliding) {
         return;
     }
     
     if (isDragging) {
-        isSliding = false;
+        timelineState.isSliding = false;
         return; // Stop as soon as the user starts dragging again
     }
     
@@ -757,7 +802,7 @@ function keepSliding(timestamp)
     
     // Stop the animation when the velocity is too close to zero
     if (Math.abs(dragVelocityX) < VELOCITY_THRESHOLD && Math.abs(dragVelocityY) < VELOCITY_THRESHOLD) {
-        isSliding = false;
+        timelineState.isSliding = false;
         return;
     }
     
@@ -781,7 +826,7 @@ document.addEventListener("wheel", (event) => {
     // When scrolling with the mouse wheel (more than a tiny amount), stop the sliding inertia.
     // (Inertia interferes with mouse scrolling)
     
-    if (!isSliding) {
+    if (!timelineState.isSliding) {
         return; // Not sliding, don't bother stopping
     }
     
@@ -792,7 +837,7 @@ document.addEventListener("wheel", (event) => {
     
     // DOM_DELTA_PIXEL with >5 pixel delta, or DOM_DELTA_LINE or DOM_DELTA_PAGE
     
-    isSliding = false;
+    timelineState.isSliding = false;
 });
 
 ////////////////////////////////////////////////////////////////////////////
@@ -816,7 +861,7 @@ document.addEventListener("keydown", (event) => {
             direction = -1; // -1 = Left
         case "ArrowRight":
             // Stop the inertia (native scrolling doesn't play well with the inertia feature)
-            isSliding = false;
+            timelineState.isSliding = false;
             
             // Ctrl + Right/Left
             if (event.ctrlKey) {
@@ -841,7 +886,7 @@ document.addEventListener("keydown", (event) => {
         // Vertical scrolling
         case "ArrowUp":
         case "ArrowDown":
-            isSliding = false;
+            timelineState.isSliding = false;
             break;
     }
 });

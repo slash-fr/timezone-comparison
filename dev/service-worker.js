@@ -1,6 +1,6 @@
 // Disambiguate between multiple PWAs potentially being hosted on the same subdomain
 const cachePrefix = "timezone-comparison-";
-const currentCacheName = cachePrefix + "2026-11-03_001";
+const currentCacheName = cachePrefix + "2026-12-20";
 
 const addResourcesToCache = async (resources) => {
     const cache = await caches.open(currentCacheName);

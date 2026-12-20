@@ -20,12 +20,13 @@
     --checkbox-off-color: light-dark(#008000a0, #a0f0a0a0);
     --checkbox-off-hover-color: light-dark(#00800070, #a0f0a0d0);
     --checkbox-off-active-color: light-dark(#008000a0, #a0f0a0a0);
-    --timeline-background-color-summer: light-dark(#fff, #282828);
-    --timeline-background-color-winter: light-dark(#f0f0f0, #181818);
-    --timeline-background-color-odd: light-dark(#f0f0f0, #181818);
-    --timeline-background-color-even: light-dark(#fff, #282828);
-    --time-indicator-background-color: light-dark(#fff, #181818);
+    --timeline-background-color-summer: light-dark(#fff, #303030);
+    --timeline-background-color-winter: light-dark(#f0f0f0, #202020);
+    --timeline-background-color-odd: light-dark(#f0f0f0, #202020);
+    --timeline-background-color-even: light-dark(#fff, #303030);
+    --time-indicator-background-color: light-dark(#fff, #000);
     --indicator-color: light-dark(#008000, #a0f0a0);
+    --now-color: light-dark(#ff8040, #c00);
     --highlighted-hours-color-odd: light-dark(#b0f0b0, #285028);
     --highlighted-hours-color-even: light-dark(#c0f8c0, #306030);
     --border-color: light-dark(#a0a0a0, #a0a0a0);
@@ -93,6 +94,7 @@ h1 {
     padding: 12px;
     margin: 0;
     font-weight: 600;
+    width: calc(100% - 100px);
 }
 #right-buttons {
     position: absolute;
@@ -651,6 +653,7 @@ li.search-result button:disabled {
 /* Timeline style */
 
 #viewport {
+    position: relative;
     width: 100%;
     height: 100%;
     padding-top: var(--toolbar-height);
@@ -741,6 +744,24 @@ li.search-result button:disabled {
     position: fixed;
     left: calc(50% - 1.5px);
     z-index: 2;
+}
+#now-line {
+    width: 3px;
+    min-height: 100%;
+    /* "height" is determined by JavaScript */
+    border-top: 0;
+    border-bottom: 0;
+    /* Dashed vertical line: */
+    background: repeating-linear-gradient(
+        var(--now-color),
+        var(--now-color) 10px,
+        transparent 10px,
+        transparent 15px
+    );
+    position: absolute;
+    top: 0;
+    /* "left" is determined by JavaScript */
+    z-index: 1;
 }
 #noscript, #loading {
     position: absolute;
@@ -845,6 +866,7 @@ td.hour span {
     background-repeat: no-repeat;
     background-size: 2px 100%; /* X Y */
     background-position: center top;
+    z-index: 2;
 }
 td.hour.odd-day span {
     background-image: linear-gradient(var(--timeline-background-color-odd));
@@ -882,6 +904,11 @@ td.timezone {
 td.timezone span.fixed-horizontally {
     position: fixed;
     transform: translate(-50%, -20px);
+}
+@media (min-width: 480px) {
+    h1 {
+        width: 100%;
+    }
 }
 @media (min-width: 740px) {
     /* On desktops, timezone descriptions should fit on a single line */

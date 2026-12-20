@@ -34,6 +34,7 @@ class UserInterface
         this.#setupWarningIcons();
         this.#setupDropDownIcons();
         this.#setupDialogsAndMenu(settings);
+        this.#setupButtons(settings);
         
         Object.freeze(this);
     }
@@ -139,14 +140,11 @@ class UserInterface
     #setupDialogsAndMenu(settings)
     {
         // Dialogs / Overlays
-        const searchOverlay = new SearchOverlay(this, settings);
         const timezoneManagementOverlay = new TimezoneManagementOverlay(this, settings);
         const highlightedHoursDialog = new HighlightedHoursDialog(this, settings);
         const languageDialog = new LanguageDialog(this, settings);
         const themeDialog = new ThemeDialog(this, settings);
         const aboutDialog = new AboutDialog(this);
-        
-        document.getElementById("add-button").addEventListener("click", () => { searchOverlay.open(); });
         
         // Menu
         const menu = new Menu(
@@ -157,5 +155,25 @@ class UserInterface
             themeDialog,
             aboutDialog
         );
+    }
+    
+    /**
+     * @param {Settings} settings 
+     */
+    #setupButtons(settings)
+    {
+        // "Scroll to now" button
+        document.getElementById("now-button").addEventListener("click", (event) => {
+            timelineState.isSliding = false;
+            setTimeout(function() {
+                timelineState.displayedTime = DateTimeHelper.removeSeconds(Date.now());
+                // Without a timeout, the "inertia" feature could mess with "displayedTime"
+            }, 0);
+            this.refreshTimeline();
+        });
+        
+        // "Add a time zone" button
+        const searchOverlay = new SearchOverlay(this, settings);
+        document.getElementById("add-button").addEventListener("click", () => { searchOverlay.open(); });
     }
 }
